@@ -14,15 +14,46 @@ class RoomController extends Controller
 {
     public function create(Event $event): View
     {
-        $channels = $event->channels()->orderBy('id')->get();
-
-        return view('rooms.create', compact('event', 'channels'));
+        return $this->form($event, new Room);
     }
 
     public function store(Request $request, Event $event): RedirectResponse
     {
+        Room::create($this->validated($request, $event));
+
+        return redirect()->route('events.show', $event)->with('success', 'Room successfully created');
+    }
+
+    public function edit(Event $event, int $room): View
+    {
+        return $this->form($event, $this->find($event, $room));
+    }
+
+    public function update(Request $request, Event $event, int $room): RedirectResponse
+    {
+        $this->find($event, $room)->update($this->validated($request, $event));
+
+        return redirect()->route('events.show', $event)->with('success', 'Room successfully updated');
+    }
+
+    /** Rooms are only reachable through the organizer's own event. */
+    private function find(Event $event, int $id): Room
+    {
+        return $event->rooms()->findOrFail($id);
+    }
+
+    private function form(Event $event, Room $room): View
+    {
+        $channels = $event->channels()->orderBy('id')->get();
+
+        return view('rooms.form', compact('event', 'room', 'channels'));
+    }
+
+    private function validated(Request $request, Event $event): array
+    {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:45'],
+            // The channel must belong to this event, never to another tenant's event.
             'channel' => ['required', 'integer', Rule::in($event->channels()->pluck('id'))],
             'capacity' => ['required', 'integer', 'min:1'],
         ], [
@@ -34,12 +65,10 @@ class RoomController extends Controller
             'capacity.min' => 'Capacity must be at least 1.',
         ]);
 
-        Room::create([
-            'channel_id' => $data['channel'],
+        return [
+            'channel_id' => (int) $data['channel'],
             'name' => $data['name'],
-            'capacity' => $data['capacity'],
-        ]);
-
-        return redirect()->route('events.show', $event)->with('success', 'Room successfully created');
+            'capacity' => (int) $data['capacity'],
+        ];
     }
 }

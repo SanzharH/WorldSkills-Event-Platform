@@ -36,7 +36,7 @@
         <div class="col-md-4">
             <div class="card mb-4 shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">{{ $ticket->name }}</h5>
+                    <h5 class="card-title"><a href="{{ route('tickets.edit', [$event, $ticket->id]) }}">{{ $ticket->name }}</a></h5>
                     <p class="card-text">{{ $money($ticket->cost) }}</p>
                     <p class="card-text">{!! $ticket->description() !== null ? e($ticket->description()) : '&nbsp;' !!}</p>
                 </div>
@@ -99,7 +99,7 @@
         <div class="col-md-4">
             <div class="card mb-4 shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">{{ $channel->name }}</h5>
+                    <h5 class="card-title"><a href="{{ route('channels.edit', [$event, $channel->id]) }}">{{ $channel->name }}</a></h5>
                     <p class="card-text">
                         {{ $channel->sessions_count }} {{ Str::plural('session', $channel->sessions_count) }},
                         {{ $channel->rooms_count }} {{ Str::plural('room', $channel->rooms_count) }}
@@ -133,7 +133,7 @@
         <tbody>
         @foreach ($event->rooms as $room)
             <tr>
-                <td>{{ $room->name }}</td>
+                <td><a href="{{ route('rooms.edit', [$event, $room->id]) }}">{{ $room->name }}</a></td>
                 <td>{{ number_format($room->capacity) }}</td>
             </tr>
         @endforeach
